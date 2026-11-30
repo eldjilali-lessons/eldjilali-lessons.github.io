@@ -181,8 +181,33 @@ async function init(){
 }
 init();
 </script>
-https://eldjilali-lessons.github.io/#lessons    ← الدروس
-https://eldjilali-lessons.github.io/#sermons    ← الخطب
-https://eldjilali-lessons.github.io/#live       ← البث المباشر
-https://eldjilali-lessons.github.io/#contact    ← بريد الموقع </body>
+  <script>
+(function(){
+  var map={home:'الرئيسية',lessons:'الدروس',sermons:'الخطب',live:'البث المباشر',contact:'بريد الموقع'};
+  function tabs(){return document.querySelectorAll('#tabs button');}
+  function openFromHash(){
+    var h=location.hash.replace('#','');
+    if(!map[h])return;
+    var t=tabs();
+    for(var i=0;i<t.length;i++){
+      if(t[i].textContent.trim()===map[h]){
+        if(t[i].getAttribute('aria-selected')!=='true')t[i].click();
+        return;
+      }
+    }
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('#tabs button');
+    if(!b)return;
+    var name=b.textContent.trim();
+    for(var k in map){if(map[k]===name){history.replaceState(null,'','#'+k);}}
+  });
+  window.addEventListener('hashchange',openFromHash);
+  var tries=0;
+  var timer=setInterval(function(){
+    tries++;
+    if(tabs().length||tries>40){clearInterval(timer);openFromHash();}
+  },100);
+})();
+</script></body>
 </html>
