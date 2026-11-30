@@ -201,7 +201,7 @@ init();
     if(!b)return;
     var name=b.textContent.trim();
     for(var k in map){if(map[k]===name){history.replaceState(null,'','#'+k);}}
-  });
+  },true);
   window.addEventListener('hashchange',openFromHash);
   var tries=0;
   var timer=setInterval(function(){
