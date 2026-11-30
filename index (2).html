@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الموقع الرسمي للشيخ الجيلالي بن تركية</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--hd:#2b0f1f;--bg:#cfc6ae;--card:#f4efe3;--ink:#2a1a10;--head:#7a3b12;--line:#c9b98f;--bar:#241609;--bar-ink:#f4efe3;--gold:#d3ad72;--gold-ink:#2a1a10;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1410;--card:#262019;--ink:#efe6d4;--head:#e0a35f;--line:#4a3d2c;--bar:#120c07;--gold:#c79a58}}
+:root[data-theme="dark"]{--bg:#1b1410;--card:#262019;--ink:#efe6d4;--head:#e0a35f;--line:#4a3d2c;--bar:#120c07;--gold:#c79a58}
+html{color-scheme:light dark;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--hd);color:var(--ink);font-family:"Noto Naskh Arabic",Tahoma,serif;font-size:18px;line-height:1.7}
+header{background:var(--hd) repeating-linear-gradient(45deg,transparent 0 14px,rgba(255,255,255,.035) 14px 15px),repeating-linear-gradient(-45deg,transparent 0 14px,rgba(255,255,255,.035) 14px 15px);text-align:center;padding:30px 16px 14px;color:#f4efe3}
+header small{display:block;font-size:20px;font-weight:600;text-align:right;max-width:680px;margin:0 auto}
+header h1{font-family:"Aref Ruqaa","Noto Naskh Arabic",serif;font-size:42px;line-height:1.5;margin:0}
+.tabs{max-width:680px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:8px 12px 0;background:var(--hd)}
+.tabs button{flex:none;font:inherit;font-size:17px;font-weight:600;border:0;border-radius:10px 10px 0 0;background:var(--gold);color:var(--gold-ink);padding:6px 16px;cursor:pointer;opacity:.75}
+.tabs button[aria-selected=true]{opacity:1;background:var(--bg)}
+.wrap{max-width:680px;margin:auto;background:var(--bg);padding:14px 12px 30px;min-height:60vh}
+.bar{background:var(--bar);border-radius:12px;padding:10px;margin-bottom:10px;display:flex;gap:8px}
+.bar input{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 12px;border:0;border-radius:4px;background:#fff;color:#222}
+.btn{font:inherit;font-size:16px;font-weight:600;border:0;border-radius:4px;background:var(--gold);color:var(--gold-ink);padding:6px 20px;cursor:pointer;text-decoration:none;display:inline-block}
+:is(button,a,input):focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px var(--head)}
+.card{background:var(--card);border:2px solid var(--bar);border-radius:14px;padding:14px 16px;margin-top:12px}
+.card h2{font-size:22px;color:var(--head);margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.chip{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);padding:2px 14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--bar);color:var(--bar-ink)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{background:var(--bar);color:var(--bar-ink);padding:8px;text-align:right;font-weight:600;white-space:nowrap}
+td{border:1px solid var(--line);padding:8px}
+.lesson{padding:10px 0;border-bottom:1px solid var(--line)}
+.lesson:last-child{border:0}
+.lesson b{display:block;font-weight:600}
+.lesson audio{width:100%;height:38px;margin:4px 0}
+.na{opacity:.7;font-size:15px}
+footer{background:var(--hd);color:#f4efe3;text-align:center;padding:14px;font-size:14px}
+</style>
+</head>
+<body>
+<header><small>الموقع الرسمي</small><h1>الجيلالي بن تركية</h1></header>
+<nav class="tabs" id="tabs" role="tablist" aria-label="أقسام الموقع"></nav>
+<div class="wrap">
+<form class="bar" id="sf"><input id="q" type="search" placeholder="بحث في الدروس والخطب" aria-label="بحث"><button class="btn">بحث</button></form>
+<div id="view"></div>
+</div>
+<footer>جميع الدروس متاحة للتحميل والنشر مجانًا</footer>
+<script>
+/* ===== إعدادات الموقع (عدّل هنا) ===== */
+
+/* رابط جدول Google Sheets المنشور بصيغة CSV: ضعه بين علامتي الاقتباس.
+   الأعمدة: الدورة | العنوان | التاريخ | الرابط | القسم
+   القسم: اكتب "دروس" أو "خطب" (إن تُرك فارغًا يُعدّ درسًا) */
+const SHEET_CSV_URL = "";
+
+/* رابط البث المباشر (يوتيوب أو غيره). اتركه فارغًا إن لم يوجد بث */
+const LIVE_URL = "";
+
+/* وسائل التواصل في قسم بريد الموقع (اتركها فارغة لإخفائها) */
+const EMAIL = "";
+const TELEGRAM = "";
+
+/* جدول الدروس في المسجد */
+const SCHEDULE = [
+  { title: "عقيدة الرازيين", day: "يوميًا عدا السبت", time: "بعد صلاة الفجر", place: "المسجد" },
+  { title: "زاد المعاد", day: "يوميًا عدا السبت", time: "بعد صلاة العصر", place: "المسجد" },
+  { title: "درس الأربعين", day: "كل جمعة", time: "بعد صلاة المغرب", place: "المسجد" }
+];
+
+/* بيانات تجريبية تظهر إذا لم يوضع رابط الجدول */
+let ITEMS = [
+  { section: "دروس", course: "عقيدة الرازيين", title: "الدرس 1", date: "", url: "" },
+  { section: "دروس", course: "زاد المعاد", title: "الدرس 1", date: "", url: "" },
+  { section: "دروس", course: "درس الأربعين", title: "الدرس 1", date: "", url: "" }
+];
+
+/* ===== الكود (لا تحتاج تعديله) ===== */
+const TABS = [["home","الرئيسية"],["lessons","الدروس"],["khutab","الخطب"],["live","البث المباشر"],["contact","بريد الموقع"]];
+const tabsEl = document.getElementById("tabs"), view = document.getElementById("view"), q = document.getElementById("q");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let tab = "home", course = "";
+
+function parseCSV(t){
+  const rows=[]; let r=[], f="", inq=false;
+  for(let i=0;i<t.length;i++){
+    const c=t[i];
+    if(inq){ if(c=='"'){ if(t[i+1]=='"'){f+='"';i++;} else inq=false; } else f+=c; }
+    else if(c=='"') inq=true;
+    else if(c==","){ r.push(f); f=""; }
+    else if(c=="\n"||c=="\r"){ if(c=="\r"&&t[i+1]=="\n")i++; r.push(f); rows.push(r); r=[]; f=""; }
+    else f+=c;
+  }
+  if(f||r.length){ r.push(f); rows.push(r); }
+  return rows;
+}
+function fromRows(rows){
+  return rows.slice(1).map(r => r.map(x => (x||"").trim()))
+    .filter(r => r[0] && r[1])
+    .map(r => ({ course:r[0], title:r[1], date:r[2]||"", url:r[3]||"", section: r[4]==="خطب" ? "خطب" : "دروس" }));
+}
+
+const itemHTML = (l, label) => `<div class="lesson"><b>${esc(label)}</b>
+  ${l.url ? `<audio controls preload="none" src="${esc(l.url)}"></audio><a class="btn" href="${esc(l.url)}" download>تحميل</a> <span class="na">${esc(l.date)}</span>` : `<span class="na">الرابط غير متوفر بعد</span>`}</div>`;
+const label = l => l.section === "خطب" ? `${l.course}: ${l.title}` : `${l.course} — ${l.title}`;
+const card = (h, body) => `<section class="card"><h2>${esc(h)}</h2>${body}</section>`;
+const scheduleHTML = () => `<div class="scroll"><table><thead><tr><th>العنوان</th><th>اليوم</th><th>الزمان</th><th>المكان</th></tr></thead><tbody>${
+  SCHEDULE.map(s=>`<tr><td>${esc(s.title)}</td><td>${esc(s.day)}</td><td>${esc(s.time)}</td><td>${esc(s.place)}</td></tr>`).join("")}</tbody></table></div>`;
+const empty = '<p class="na">لا يوجد محتوى بعد.</p>';
+
+function renderTabs(){
+  tabsEl.innerHTML = TABS.map(([k,n]) => `<button role="tab" aria-selected="${k===tab}" data-tab="${k}">${n}</button>`).join("");
+}
+
+function render(){
+  renderTabs();
+  const term = q.value.trim();
+  if(term){
+    const hits = ITEMS.filter(l => (l.course+" "+l.title+" "+l.date).includes(term)).map(l => itemHTML(l, label(l)));
+    view.innerHTML = card("نتائج البحث", hits.join("") || '<p class="na">لا توجد نتائج مطابقة.</p>');
+    return;
+  }
+  if(tab === "home"){
+    const latest = ITEMS.slice(-5).reverse().map(l => itemHTML(l, label(l))).join("");
+    view.innerHTML = card("أحدث الدروس والخطب", latest || empty) + card("مواعيد الدروس", scheduleHTML());
+  } else if(tab === "lessons"){
+    const items = ITEMS.filter(l => l.section === "دروس");
+    const courses = [...new Set(items.map(l => l.course))];
+    if(!courses.includes(course)) course = courses[0] || "";
+    const chips = `<div class="chips">${courses.map(c => `<button class="chip" aria-pressed="${c===course}" data-course="${esc(c)}">${esc(c)}</button>`).join("")}</div>`;
+    const list = items.filter(l => l.course === course).map(l => itemHTML(l, `${l.course} — ${l.title}`)).join("");
+    view.innerHTML = card("الدروس", items.length ? chips + list : empty);
+  } else if(tab === "khutab"){
+    const list = ITEMS.filter(l => l.section === "خطب").map(l => itemHTML(l, label(l))).join("");
+    view.innerHTML = card("الخطب", list || empty);
+  } else if(tab === "live"){
+    const live = LIVE_URL ? `<p><a class="btn" href="${esc(LIVE_URL)}" target="_blank" rel="noopener">شاهد البث المباشر</a></p>` : '<p class="na">لا يوجد بث مباشر حاليًا.</p>';
+    view.innerHTML = card("البث المباشر", live) + card("مواعيد الدروس", scheduleHTML());
+  } else {
+    const links = [EMAIL && `<p>البريد الإلكتروني: <a href="mailto:${esc(EMAIL)}">${esc(EMAIL)}</a></p>`,
+                   TELEGRAM && `<p>قناة تيليغرام: <a href="${esc(TELEGRAM)}" target="_blank" rel="noopener">${esc(TELEGRAM)}</a></p>`].filter(Boolean).join("");
+    view.innerHTML = card("بريد الموقع", links || '<p class="na">سيُضاف بريد التواصل قريبًا.</p>');
+  }
+}
+
+tabsEl.addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if(b){ tab = b.dataset.tab; q.value = ""; render(); }});
+view.addEventListener("click", e => { const c = e.target.closest("[data-course]"); if(c){ course = c.dataset.course; render(); }});
+document.getElementById("sf").onsubmit = e => { e.preventDefault(); render(); };
+q.oninput = render;
+
+async function init(){
+  if(SHEET_CSV_URL){
+    view.innerHTML = '<p class="na">جارٍ التحميل ...</p>';
+    try{
+      const r = await fetch(SHEET_CSV_URL);
+      if(!r.ok) throw 0;
+      const data = fromRows(parseCSV(await r.text()));
+      if(data.length) ITEMS = data;
+    }catch(e){
+      view.innerHTML = '<p class="na">تعذّر تحميل الدروس، حاول لاحقًا.</p>';
+      return;
+    }
+  }
+  render();
+}
+init();
+</script>
+</body>
+</html>
